@@ -225,6 +225,18 @@ public sealed class NoteManager
         _config.Positions[key] = new NotePosition { Left = left, Top = top };
     }
 
+    /// <summary>这张便签上次被拖出来的尺寸；null 表示还没手动调过（按内容自适应高度）。</summary>
+    public NoteSize? SizeOf(string key) =>
+        _config.Sizes.TryGetValue(key, out var size) ? size : null;
+
+    public void RememberSize(string key, double width, double height)
+    {
+        if (width <= 0 || height <= 0) return;
+        _config.Sizes[key] = new NoteSize { Width = width, Height = height };
+    }
+
+    public void SaveConfig() => _config.Save();
+
     /// <summary>这张便签自选的颜色；null 表示跟随备忘录标签。</summary>
     public string? ColorOverride(string key) =>
         _config.Colors.TryGetValue(key, out var color) ? color : null;

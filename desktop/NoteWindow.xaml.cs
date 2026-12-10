@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -31,6 +32,7 @@ public partial class NoteWindow : Window
         // 便签只在托盘里露面，不占任务栏
         ShowInTaskbar = false;
 
+        RestoreSize();
         BuildColorMenu();
         ApplyConfig();
         SetMemo(memo);
@@ -113,6 +115,74 @@ public partial class NoteWindow : Window
     }
 
     private void Menu_Opened(object sender, RoutedEventArgs e) => BuildColorMenu();
+
+    /* -------------------------------- 缩放 -------------------------------- */
+
+    private bool _manualSize;
+
+    /// <summary>恢复上次手动拖出来的尺寸；没有记录就保持「按内容自适应高度」。</summary>
+    private void RestoreSize()
+    {
+        if (_manager.SizeOf(Key) is not { } size) return;
+
+        EnterManualSize();
+        Width = Math.Clamp(size.Width, MinWidth, MaxWidth);
+        Height = Math.Clamp(size.Height, MinHeight, MaxHeight);
+    }
+
+    /// <summary>第一次拉伸后关掉 SizeToContent，否则手动高度会被内容覆盖。</summary>
+    private void EnterManualSize()
+    {
+        if (_manualSize) return;
+
+        _manualSize = true;
+        SizeToContent = SizeToContent.Manual;
+        MaxWidth = SystemParameters.WorkArea.Width;
+        MaxHeight = SystemParameters.WorkArea.Height;
+
+        // 从当前实际大小接着拉，避免窗口突然跳到内容尺寸
+        Width = ActualWidth;
+        Height = ActualHeight;
+    }
+
+    private void Resize_DragDelta(object sender, DragDeltaEventArgs e)
+    {
+        EnterManualSize();
+
+        var tag = (sender as Thumb)?.Tag as string ?? "";
+        var dx = e.HorizontalChange;
+        var dy = e.VerticalChange;
+
+        if (tag.Contains('E'))
+        {
+            Width = Math.Clamp(Width + dx, MinWidth, MaxWidth);
+        }
+
+        if (tag.Contains('W'))
+        {
+            var width = Math.Clamp(Width - dx, MinWidth, MaxWidth);
+            Left += Width - width;
+            Width = width;
+        }
+
+        if (tag.Contains('S'))
+        {
+            Height = Math.Clamp(Height + dy, MinHeight, MaxHeight);
+        }
+
+        if (tag.Contains('N'))
+        {
+            var height = Math.Clamp(Height - dy, MinHeight, MaxHeight);
+            Top += Height - height;
+            Height = height;
+        }
+    }
+
+    private void Resize_DragCompleted(object sender, DragCompletedEventArgs e)
+    {
+        _manager.RememberSize(Key, Width, Height);
+        _manager.SaveConfig();
+    }
 
     public void UpdateLive(bool connected)
     {

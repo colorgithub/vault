@@ -3,6 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="MemoVault 便签"
         Width="380"
+        MinWidth="240"
+        MinHeight="140"
         SizeToContent="Height"
         MaxHeight="420"
         WindowStyle="None"
@@ -49,108 +51,160 @@
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
         </Style>
+
+        <!-- 边缘/角落的缩放手柄：透明、只负责接收拖拽 -->
+        <Style x:Key="Handle" TargetType="Thumb">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Focusable" Value="False" />
+        </Style>
     </Window.Resources>
 
-    <Border x:Name="Root"
-            CornerRadius="16"
-            Background="#E613151C"
-            BorderBrush="#26FFFFFF"
-            BorderThickness="1"
-            Padding="18,16,18,14"
-            MouseLeftButtonDown="Root_MouseLeftButtonDown">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="26" ShadowDepth="0" Opacity="0.5" Color="#000000" />
-        </Border.Effect>
+    <Grid>
+        <Border x:Name="Root"
+                CornerRadius="16"
+                Background="#E613151C"
+                BorderBrush="#26FFFFFF"
+                BorderThickness="1"
+                Padding="18,16,18,14"
+                MouseLeftButtonDown="Root_MouseLeftButtonDown">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="26" ShadowDepth="0" Opacity="0.5" Color="#000000" />
+            </Border.Effect>
 
-        <Border.ContextMenu>
-            <ContextMenu Opened="Menu_Opened">
-                <MenuItem x:Name="ColorMenu" Header="颜色" />
-                <Separator />
-                <MenuItem x:Name="MenuHide" Header="隐藏这张便签" Click="Hide_Click" />
-                <MenuItem x:Name="MenuShowAll" Header="显示全部便签" Click="ShowAll_Click" />
-                <Separator />
-                <MenuItem x:Name="MenuRefresh" Header="刷新" Click="Refresh_Click" />
-                <MenuItem x:Name="MenuSettings" Header="设置…" Click="Settings_Click" />
-                <Separator />
-                <MenuItem x:Name="MenuTopmost" Header="窗口置顶" IsCheckable="True" Click="Topmost_Click" />
-                <MenuItem Header="退出" Click="Exit_Click" />
-            </ContextMenu>
-        </Border.ContextMenu>
+            <Border.ContextMenu>
+                <ContextMenu Opened="Menu_Opened">
+                    <MenuItem x:Name="ColorMenu" Header="颜色" />
+                    <Separator />
+                    <MenuItem x:Name="MenuHide" Header="隐藏这张便签" Click="Hide_Click" />
+                    <MenuItem x:Name="MenuShowAll" Header="显示全部便签" Click="ShowAll_Click" />
+                    <Separator />
+                    <MenuItem x:Name="MenuRefresh" Header="刷新" Click="Refresh_Click" />
+                    <MenuItem x:Name="MenuSettings" Header="设置…" Click="Settings_Click" />
+                    <Separator />
+                    <MenuItem x:Name="MenuTopmost" Header="窗口置顶" IsCheckable="True" Click="Topmost_Click" />
+                    <MenuItem Header="退出" Click="Exit_Click" />
+                </ContextMenu>
+            </Border.ContextMenu>
 
-        <StackPanel>
             <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                <TextBlock Text="便签"
-                           FontSize="12"
-                           Foreground="#8E97A8"
-                           VerticalAlignment="Center" />
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Button x:Name="RefreshButton" Style="{StaticResource IconButton}"
-                            Click="Refresh_Click" ToolTip="立即刷新">
-                        <TextBlock Text="&#xE72C;" Style="{StaticResource Glyph}" />
-                    </Button>
-                    <Button x:Name="SettingsButton" Style="{StaticResource IconButton}"
-                            Click="Settings_Click" ToolTip="设置">
-                        <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" />
-                    </Button>
-                    <Button x:Name="CloseButton" Style="{StaticResource IconButton}"
-                            Click="Exit_Click" ToolTip="关闭所有便签并退出">
-                        <TextBlock Text="&#xE8BB;" Style="{StaticResource Glyph}" />
-                    </Button>
-                </StackPanel>
-            </Grid>
+                    <TextBlock Text="便签"
+                               FontSize="12"
+                               Foreground="#8E97A8"
+                               VerticalAlignment="Center" />
 
-            <TextBlock x:Name="TitleText"
-                       Margin="0,10,0,0"
-                       FontSize="17"
-                       FontWeight="SemiBold"
-                       Foreground="#F2F4F8"
-                       TextWrapping="Wrap"
-                       Text="加载中…" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button x:Name="RefreshButton" Style="{StaticResource IconButton}"
+                                Click="Refresh_Click" ToolTip="立即刷新">
+                            <TextBlock Text="&#xE72C;" Style="{StaticResource Glyph}" />
+                        </Button>
+                        <Button x:Name="SettingsButton" Style="{StaticResource IconButton}"
+                                Click="Settings_Click" ToolTip="设置">
+                            <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" />
+                        </Button>
+                        <Button x:Name="CloseButton" Style="{StaticResource IconButton}"
+                                Click="Exit_Click" ToolTip="关闭所有便签并退出">
+                            <TextBlock Text="&#xE8BB;" Style="{StaticResource Glyph}" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
 
-            <ScrollViewer x:Name="BodyScroll"
-                          Margin="0,8,0,0"
-                          MaxHeight="240"
-                          VerticalScrollBarVisibility="Auto"
-                          HorizontalScrollBarVisibility="Disabled">
-                <TextBlock x:Name="BodyText"
-                           FontSize="13"
-                           LineHeight="21"
-                           Foreground="#C7CDD9"
-                           TextWrapping="Wrap" />
-            </ScrollViewer>
+                <TextBlock x:Name="TitleText"
+                           Grid.Row="1"
+                           Margin="0,10,0,0"
+                           FontSize="17"
+                           FontWeight="SemiBold"
+                           Foreground="#F2F4F8"
+                           TextWrapping="Wrap"
+                           Text="加载中…" />
 
-            <TextBlock x:Name="ErrorText"
-                       Margin="0,8,0,0"
-                       FontSize="11"
-                       Foreground="#FB7185"
-                       TextWrapping="Wrap"
-                       Visibility="Collapsed" />
+                <ScrollViewer x:Name="BodyScroll"
+                              Grid.Row="2"
+                              Margin="0,8,0,0"
+                              VerticalAlignment="Stretch"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <TextBlock x:Name="BodyText"
+                               FontSize="13"
+                               LineHeight="21"
+                               Foreground="#C7CDD9"
+                               TextWrapping="Wrap" />
+                </ScrollViewer>
 
-            <Grid Margin="0,14,0,0">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-                    <Border Background="#1FFFFFFF" CornerRadius="999" Padding="8,3">
-                        <StackPanel Orientation="Horizontal">
-                            <Ellipse x:Name="ColorDot" Width="6" Height="6" Fill="#94A3B8"
-                                     VerticalAlignment="Center" Margin="0,0,6,0" />
-                            <TextBlock Text="便签" FontSize="11" Foreground="#AEB6C6" />
-                        </StackPanel>
-                    </Border>
-                    <Ellipse x:Name="LiveDot" Width="5" Height="5" Fill="#6B7385"
-                             VerticalAlignment="Center" Margin="8,0,0,0" />
-                </StackPanel>
-
-                <TextBlock x:Name="MetaText"
+                <TextBlock x:Name="ErrorText"
+                           Grid.Row="3"
+                           Margin="0,8,0,0"
                            FontSize="11"
-                           Foreground="#7C8494"
-                           HorizontalAlignment="Right"
-                           VerticalAlignment="Center" />
+                           Foreground="#FB7185"
+                           TextWrapping="Wrap"
+                           Visibility="Collapsed" />
+
+                <Grid Grid.Row="4" Margin="0,14,0,0">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <Border Background="#1FFFFFFF" CornerRadius="999" Padding="8,3">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse x:Name="ColorDot" Width="6" Height="6" Fill="#94A3B8"
+                                         VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock Text="便签" FontSize="11" Foreground="#AEB6C6" />
+                            </StackPanel>
+                        </Border>
+                        <Ellipse x:Name="LiveDot" Width="5" Height="5" Fill="#6B7385"
+                                 VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </StackPanel>
+
+                    <TextBlock x:Name="MetaText"
+                               FontSize="11"
+                               Foreground="#7C8494"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center" />
+                </Grid>
             </Grid>
-        </StackPanel>
-    </Border>
+        </Border>
+
+        <!-- 缩放手柄 -->
+        <Thumb x:Name="ThumbN" Tag="N" Style="{StaticResource Handle}" Height="6"
+               HorizontalAlignment="Stretch" VerticalAlignment="Top" Cursor="SizeNS"
+               DragDelta="Resize_DragDelta" DragCompleted="Resize_DragCompleted" />
+        <Thumb x:Name="ThumbS" Tag="S" Style="{StaticResource Handle}" Height="6"
+               HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Cursor="SizeNS"
+               DragDelta="Resize_DragDelta" DragCompleted="Resize_DragCompleted" />
+        <Thumb x:Name="ThumbW" Tag="W" Style="{StaticResource Handle}" Width="6"
+               HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="0,8,0,8" Cursor="SizeWE"
+               DragDelta="Resize_DragDelta" DragCompleted="Resize_DragCompleted" />
+        <Thumb x:Name="ThumbE" Tag="E" Style="{StaticResource Handle}" Width="6"
+               HorizontalAlignment="Right" VerticalAlignment="Stretch" Margin="0,8,0,8" Cursor="SizeWE"
+               DragDelta="Resize_DragDelta" DragCompleted="Resize_DragCompleted" />
+        <Thumb x:Name="ThumbNW" Tag="NW" Style="{StaticResource Handle}" Width="12" Height="12"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Cursor="SizeNWSE"
+               DragDelta="Resize_DragDelta" DragCompleted="Resize_DragCompleted" />
+        <Thumb x:Name="ThumbNE" Tag="NE" Style="{StaticResource Handle}" Width="12" Height="12"
+               HorizontalAlignment="Right" VerticalAlignment="Top" Cursor="SizeNESW"
+               DragDelta="Resize_DragDelta" DragCompleted="Resize_DragCompleted" />
+        <Thumb x:Name="ThumbSW" Tag="SW" Style="{StaticResource Handle}" Width="12" Height="12"
+               HorizontalAlignment="Left" VerticalAlignment="Bottom" Cursor="SizeNESW"
+               DragDelta="Resize_DragDelta" DragCompleted="Resize_DragCompleted" />
+        <Thumb x:Name="ThumbSE" Tag="SE" Style="{StaticResource Handle}" Width="14" Height="14"
+               HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE"
+               DragDelta="Resize_DragDelta" DragCompleted="Resize_DragCompleted" />
+
+        <!-- 右下角的缩放提示（不参与命中，真正拖拽的是上面的 ThumbSE） -->
+        <Path IsHitTestVisible="False"
+              HorizontalAlignment="Right" VerticalAlignment="Bottom"
+              Margin="0,0,8,8"
+              Stroke="#4DFFFFFF" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+              Data="M 0,10 L 10,0 M 0,18 L 18,0 M 8,18 L 18,8" />
+    </Grid>
 </Window>

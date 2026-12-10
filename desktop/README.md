@@ -37,6 +37,7 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 ## 功能
 
 - 无边框半透明卡片，圆角、阴影，可拖动到任意位置（**按备忘录 id 分别记住位置**）
+- **可缩放**：拖任意边缘或右下角调整大小，尺寸按备忘录记住；不拖则高度随内容自适应
 - **只在系统托盘出现，不占任务栏**：双击托盘图标 = 显示全部便签，右键托盘 = 显示全部 / 设置 / 退出
 - **每张便签可换颜色**：右键 → 颜色，7 种色调或「跟随备忘录标签」；只改本地外观，不写回服务器
 - **多条同时显示**：每条备忘录一个独立小窗，各自拖动、各自记住位置；条数在设置里调（1–10）
@@ -63,6 +64,8 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
   唯一 NuGet 依赖是 `System.Security.Cryptography.ProtectedData`
 - **托盘**：窗口 `ShowInTaskbar = false`，全部隐藏后仍可从托盘找回；退出走托盘菜单或卡片上的 ✕
 - **颜色**：调色板在 `NotePalette`，取色后与深色底按比例混合，颜色按备忘录 id 存在本地配置里
+- **缩放**：8 个透明 `Thumb` 贴在边缘/角落接管拖拽；第一次拖动时把 `SizeToContent` 切成
+  `Manual`（否则高度会被内容顶回去），尺寸按备忘录 id 存在配置里，重开还原
 - **窗口管理**：`NoteManager` 负责「拉数据 → 按 id 对齐窗口」，`NoteWindow` 只画一张卡片；
   备忘录被删或掉出前 N 条时窗口自动关闭，新出现的自动补位（从右上角往下排）
 - **实时优先**：启动就连 `ws(s)://<服务器>/api/ws`（`Authorization: Bearer <key>`），

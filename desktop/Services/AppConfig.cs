@@ -26,6 +26,9 @@ public sealed class AppConfig
     /// <summary>每条备忘录对应窗口的位置（按备忘录 id 记住）。</summary>
     public Dictionary<string, NotePosition> Positions { get; set; } = new();
 
+    /// <summary>用户手动拖过的窗口尺寸（按备忘录 id）；没有记录则按内容自动高度。</summary>
+    public Dictionary<string, NoteSize> Sizes { get; set; } = new();
+
     /// <summary>
     /// 每条便签自选的颜色（按备忘录 id，值是调色板的 key）。
     /// 没有记录时跟随备忘录自己的颜色标签。
@@ -79,6 +82,7 @@ public sealed class AppConfig
         // 字典是引用类型，必须复制，否则设置面板会改到正在使用的对象
         clone.Positions = new Dictionary<string, NotePosition>(Positions);
         clone.Colors = new Dictionary<string, string>(Colors);
+        clone.Sizes = new Dictionary<string, NoteSize>(Sizes);
         return clone;
     }
 
