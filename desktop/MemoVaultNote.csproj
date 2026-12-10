@@ -12,8 +12,16 @@
     <Authors>colorgithub</Authors>
     <Product>MemoVault 便签</Product>
     <Description>MemoVault 的 Windows 桌面便签：定时拉取备忘录，只读展示。</Description>
-    <ApplicationIcon />
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!-- 托盘图标用 WinForms 的 NotifyIcon（WPF 没有自带） -->
+    <UseWindowsForms>true</UseWindowsForms>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\app.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
 
   <ItemGroup>
     <!-- 用 DPAPI 加密保存 API 密钥，避免明文落在 %APPDATA% -->

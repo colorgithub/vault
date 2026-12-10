@@ -63,7 +63,9 @@
         </Border.Effect>
 
         <Border.ContextMenu>
-            <ContextMenu>
+            <ContextMenu Opened="Menu_Opened">
+                <MenuItem x:Name="ColorMenu" Header="颜色" />
+                <Separator />
                 <MenuItem x:Name="MenuHide" Header="隐藏这张便签" Click="Hide_Click" />
                 <MenuItem x:Name="MenuShowAll" Header="显示全部便签" Click="ShowAll_Click" />
                 <Separator />

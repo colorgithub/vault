@@ -1,7 +1,14 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 
 using MemoVaultNote.Models;
+
+using Drawing = System.Drawing;
+using Forms = System.Windows.Forms;
+
+// WinForms 的隐式 using 会带进同名的 Application，这里明确用 WPF 的
+using Application = System.Windows.Application;
 
 namespace MemoVaultNote.Services;
 
@@ -27,6 +34,7 @@ public sealed class NoteManager
     private List<Memo> _memos = new();
     private bool _loading;
     private string? _error;
+    private Forms.NotifyIcon? _tray;
 
     public NoteManager()
     {
@@ -46,9 +54,67 @@ public sealed class NoteManager
 
     public async void Start()
     {
+        InitTray();
         RestartTimer();
         _realtime.Start(_config.BaseUrl, _config.ApiKey);
         await RefreshAsync();
+    }
+
+    /* -------------------------------- 托盘 -------------------------------- */
+
+    /// <summary>
+    /// 程序不在任务栏露面，靠托盘图标兜底：便签全被隐藏后，还能从这里找回来。
+    /// </summary>
+    private void InitTray()
+    {
+        if (_tray is not null) return;
+
+        var menu = new Forms.ContextMenuStrip();
+        menu.Items.Add("显示全部便签", null, (_, _) => ShowAllAndActivate());
+        menu.Items.Add("设置…", null, (_, _) => OpenSettings(null));
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        menu.Items.Add("退出", null, (_, _) => Quit());
+
+        _tray = new Forms.NotifyIcon
+        {
+            Icon = LoadTrayIcon(),
+            Text = "MemoVault 便签",
+            Visible = true,
+            ContextMenuStrip = menu,
+        };
+        _tray.DoubleClick += (_, _) => ShowAllAndActivate();
+    }
+
+    private static Drawing.Icon LoadTrayIcon()
+    {
+        try
+        {
+            var path = Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico");
+            if (File.Exists(path)) return new Drawing.Icon(path);
+        }
+        catch
+        {
+            /* 退回系统图标 */
+        }
+
+        return Drawing.SystemIcons.Application;
+    }
+
+    public void ShowAllAndActivate()
+    {
+        ShowAll();
+
+        foreach (var window in _windows.Values)
+        {
+            try
+            {
+                window.Activate();
+            }
+            catch
+            {
+                /* 窗口正在关闭 */
+            }
+        }
     }
 
     /* -------------------------------- 数据 -------------------------------- */
@@ -159,11 +225,28 @@ public sealed class NoteManager
         _config.Positions[key] = new NotePosition { Left = left, Top = top };
     }
 
+    /// <summary>这张便签自选的颜色；null 表示跟随备忘录标签。</summary>
+    public string? ColorOverride(string key) =>
+        _config.Colors.TryGetValue(key, out var color) ? color : null;
+
+    /// <summary>记住单张便签的颜色（立刻落盘）。传 null 恢复跟随标签。</summary>
+    public void SetColor(string key, string? colorKey)
+    {
+        if (string.IsNullOrEmpty(colorKey))
+        {
+            _config.Colors.Remove(key);
+        }
+        else
+        {
+            _config.Colors[key] = colorKey;
+        }
+
+        _config.Save();
+    }
+
     public void HideNote(NoteWindow window)
     {
-        // 只剩一张时不允许隐藏，否则应用会变成没有界面的幽灵进程
-        if (_windows.Count <= 1) return;
-
+        // 允许全部隐藏：托盘图标还在，双击或右键「显示全部便签」就能找回来
         _hidden.Add(window.Key);
         SyncWindows();
     }
@@ -181,9 +264,19 @@ public sealed class NoteManager
 
     /* -------------------------------- 配置 -------------------------------- */
 
-    public void OpenSettings(Window owner)
+    public void OpenSettings(Window? owner)
     {
-        var dialog = new SettingsWindow(_config.Clone()) { Owner = owner };
+        var dialog = new SettingsWindow(_config.Clone());
+        if (owner is not null)
+        {
+            dialog.Owner = owner;
+        }
+        else
+        {
+            // 从托盘打开时没有父窗口，居中显示
+            dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        }
+
         if (dialog.ShowDialog() != true || dialog.Result is null) return;
 
         var updated = dialog.Result;
@@ -243,6 +336,14 @@ public sealed class NoteManager
             }
 
             _windows.Clear();
+
+            if (_tray is not null)
+            {
+                _tray.Visible = false;
+                _tray.Dispose();
+                _tray = null;
+            }
+
             _api.Dispose();
         }
         finally

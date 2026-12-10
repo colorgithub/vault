@@ -37,13 +37,15 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 ## 功能
 
 - 无边框半透明卡片，圆角、阴影，可拖动到任意位置（**按备忘录 id 分别记住位置**）
+- **只在系统托盘出现，不占任务栏**：双击托盘图标 = 显示全部便签，右键托盘 = 显示全部 / 设置 / 退出
+- **每张便签可换颜色**：右键 → 颜色，7 种色调或「跟随备忘录标签」；只改本地外观，不写回服务器
 - **多条同时显示**：每条备忘录一个独立小窗，各自拖动、各自记住位置；条数在设置里调（1–10）
 - **实时同步**：服务器支持 WebSocket 时改动秒级到达；连不上就自动退回轮询，
   每张卡片右下角的圆点用颜色表示当前是「实时」还是「轮询」
 - 窗口置顶（默认开，右键菜单可切）
 - 右上角：立即刷新 / 设置 / 关闭全部
 - 底部：颜色标签、该条备忘录的最后更新时间
-- 右键菜单：隐藏这张 / 显示全部 / 刷新 / 设置 / 置顶 / 退出
+- 右键菜单：颜色 / 隐藏这张 / 显示全部 / 刷新 / 设置 / 置顶 / 退出
 - 开机自启（写 `HKCU\...\Run`，不需要管理员）
 - 卡片不透明度 50%–100%（只影响背景，文字始终不透明）
 
@@ -57,7 +59,10 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 
 ## 实现说明
 
-- .NET 8 + WPF，无第三方 UI 库；唯一依赖是 `System.Security.Cryptography.ProtectedData`
+- .NET 8 + WPF，无第三方 UI 库；托盘用 WinForms 的 `NotifyIcon`（WPF 自带没有），
+  唯一 NuGet 依赖是 `System.Security.Cryptography.ProtectedData`
+- **托盘**：窗口 `ShowInTaskbar = false`，全部隐藏后仍可从托盘找回；退出走托盘菜单或卡片上的 ✕
+- **颜色**：调色板在 `NotePalette`，取色后与深色底按比例混合，颜色按备忘录 id 存在本地配置里
 - **窗口管理**：`NoteManager` 负责「拉数据 → 按 id 对齐窗口」，`NoteWindow` 只画一张卡片；
   备忘录被删或掉出前 N 条时窗口自动关闭，新出现的自动补位（从右上角往下排）
 - **实时优先**：启动就连 `ws(s)://<服务器>/api/ws`（`Authorization: Bearer <key>`），

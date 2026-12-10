@@ -26,6 +26,12 @@ public sealed class AppConfig
     /// <summary>每条备忘录对应窗口的位置（按备忘录 id 记住）。</summary>
     public Dictionary<string, NotePosition> Positions { get; set; } = new();
 
+    /// <summary>
+    /// 每条便签自选的颜色（按备忘录 id，值是调色板的 key）。
+    /// 没有记录时跟随备忘录自己的颜色标签。
+    /// </summary>
+    public Dictionary<string, string> Colors { get; set; } = new();
+
     public bool Topmost { get; set; } = true;
 
     public bool AutoStart { get; set; }
@@ -72,6 +78,7 @@ public sealed class AppConfig
         var clone = (AppConfig)MemberwiseClone();
         // 字典是引用类型，必须复制，否则设置面板会改到正在使用的对象
         clone.Positions = new Dictionary<string, NotePosition>(Positions);
+        clone.Colors = new Dictionary<string, string>(Colors);
         return clone;
     }
 

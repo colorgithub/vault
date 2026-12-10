@@ -424,8 +424,9 @@ curl -H "Authorization: Bearer mv_3fK9..." \
 ## 🖥 Windows 桌面便签
 
 `desktop/` 是一个独立的 WPF 客户端：把备忘录变成桌面上的一组半透明小卡片（每条一个窗口，
-各自拖动、各自记位置，条数可调），按设定分钟数轮询或凭 WebSocket 实时刷新
-`/api/memos`（账号 API 密钥、只读），支持置顶、隐藏/显示、透明度与开机自启。
+各自拖动、各自记位置，条数可调，可单独换颜色），只在系统托盘露面、不占任务栏，
+按设定分钟数轮询或凭 WebSocket 实时刷新 `/api/memos`（账号 API 密钥、只读），
+支持置顶、隐藏/显示、透明度与开机自启。
 
 ```powershell
 cd desktop

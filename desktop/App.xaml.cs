@@ -4,6 +4,10 @@ using System.Windows;
 
 using MemoVaultNote.Services;
 
+// WinForms 的隐式 using 会带进同名的 Application / MessageBox，这里明确用 WPF 的
+using Application = System.Windows.Application;
+using MessageBox = System.Windows.MessageBox;
+
 namespace MemoVaultNote;
 
 public partial class App : Application
