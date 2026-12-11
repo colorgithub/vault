@@ -52,10 +52,16 @@
             <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
         </Style>
 
-        <!-- 边缘/角落的缩放手柄：透明、只负责接收拖拽 -->
+        <!-- 边缘/角落的缩放手柄：完全不画东西，只负责接收拖拽 -->
         <Style x:Key="Handle" TargetType="Thumb">
-            <Setter Property="Background" Value="Transparent" />
             <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border Background="Transparent" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
 
@@ -63,8 +69,6 @@
         <Border x:Name="Root"
                 CornerRadius="16"
                 Background="#E613151C"
-                BorderBrush="#26FFFFFF"
-                BorderThickness="1"
                 Padding="18,16,18,14"
                 MouseLeftButtonDown="Root_MouseLeftButtonDown">
             <Border.Effect>
